@@ -1,0 +1,6 @@
+pypaimon>=0.2
+pyarrow>=14.0.0
+pandas>=2.0.0
+lance>=0.9.0
+ray[data]>=2.9.0
+pyyaml>=6.0

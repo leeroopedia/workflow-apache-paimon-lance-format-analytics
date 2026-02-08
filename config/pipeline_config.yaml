@@ -1,0 +1,57 @@
+# Pipeline configuration for Lance Format Analytics
+# Adjust these settings based on your environment and data characteristics.
+
+catalog:
+  # Catalog type: "filesystem" or "rest"
+  metastore: "filesystem"
+  # Warehouse path for filesystem catalog (local or cloud storage)
+  warehouse: "/tmp/paimon_lance_warehouse"
+  # REST catalog settings (used when metastore: "rest")
+  # uri: "http://localhost:8080"
+  # token_provider: "bear"
+  # token: "your-token-here"
+
+table:
+  # Fully qualified table name: <database>.<table>
+  database: "analytics_db"
+  name: "lance_analytics"
+  # Number of buckets for write distribution
+  bucket_count: 2
+  # Primary key columns (enable merge-on-read)
+  primary_keys:
+    - "id"
+
+schema:
+  # Table columns with PyArrow type names
+  columns:
+    - name: "id"
+      type: "int64"
+    - name: "name"
+      type: "string"
+    - name: "value"
+      type: "float64"
+    - name: "category"
+      type: "string"
+
+read:
+  # Predicate pushdown filter (optional)
+  # Supported operators: equal, not_equal, greater_than, less_than,
+  #                      greater_or_equal, less_or_equal, is_null, is_not_null
+  filter:
+    field: "value"
+    operator: "greater_than"
+    literal: 30.0
+  # Column projection (optional, omit to read all columns)
+  projection:
+    - "id"
+    - "name"
+    - "value"
+
+ray:
+  # Number of CPUs for local Ray cluster (set to null for auto-detect)
+  num_cpus: 4
+  # GroupBy column for distributed aggregation
+  groupby_column: "category"
+  # Aggregation column and function
+  aggregation_column: "value"
+  aggregation_function: "sum"
